@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Просмотр заказа</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f9f9f9;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+    .container {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 600px;
+        text-align: center;
+    }
+    h2 {
+        margin-bottom: 20px;
+        color: #333;
+    }
+    label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #555;
+    }
+    input[type="text"], input[type="number"] {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+    button {
+        background-color: #3498db;
+        color: white;
+        font-size: 16px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    button:hover {
+        background-color: #2980b9;
+    }
+    .back-button {
+        margin-top: 20px;
+        background-color: #e74c3c;
+        color: white;
+        font-size: 16px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    .back-button:hover {
+        background-color: #c0392b;
+    }
+    .order-info {
+        margin-bottom: 20px;
+        text-align: left;
+        background-color: #f4f4f4;
+        padding: 15px;
+        border-radius: 5px;
+    }
+    .order-info p {
+        margin: 5px 0;
+        font-size: 16px;
+        color: #333;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    th, td {
+        padding: 10px;
+        border: 1px solid #ddd;
+        text-align: left;
+        font-size: 16px;
+    }
+    th {
+        background-color: #3498db;
+        color: white;
+    }
+    tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+    tr:hover {
+        background-color: #f1f1f1;
+    }
+    .error {
+        color: red;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Просмотр заказа</h2>
+
+    <label for="orderId">Введите ID заказа:</label>
+    <input type="text" id="orderId" placeholder="ID заказа" />
+    <button id="loadOrder">Загрузить заказ</button>
+
+    <div id="result"></div>
+</div>
+
+<button class="back-button" onclick="window.location.href='Waiter_Page.html'">Назад</button>
+
+<script>
+const token = localStorage.getItem('user_token');
+
+document.getElementById('loadOrder').addEventListener('click', () => {
+    const orderId = document.getElementById('orderId').value.trim();
+
+    if (!orderId) {
+        alert('Пожалуйста, введите ID заказа.');
+        return;
+    }
+
+    if (!token) {
+        alert('Токен авторизации не найден. Пожалуйста, войдите в систему.');
+        return;
+    }
+
+    fetchOrder(orderId);
+});
+
+function fetchOrder(orderId) {
+    const url = `http://bvynhjb-m2.wsr.ru/api-cafe/order/${encodeURIComponent(orderId)}`;
+    
+    fetch(url, {
+        method: 'GET',
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            if (response.status === 403) {
+                throw new Error('Это не ваш заказ.');
+            } else {
+                throw new Error(`Ошибка при получении заказа`);
+            }
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (!data || !data.data) {
+            document.getElementById('result').innerHTML = '<p class="error">Данные заказа не найдены.</p>';
+            return;
+        }
+        renderOrder(data.data);
+    })
+    .catch(error => {
+        document.getElementById('result').innerHTML = `<p class="error">${error.message}</p>`;
+        console.error(error);
+    });
+}
+
+function renderOrder(order) {
+    let html = `
+        <div class="order-info">
+            <p><strong>ID заказа:</strong> ${order.id}</p>
+            <p><strong>Столик:</strong> ${order.table}</p>
+            <p><strong>Смена работника:</strong> ${order.shift_workers}</p>
+            <p><strong>Статус:</strong> ${getRussianStatus(order.status)}</p>
+        </div>
+
+        <!-- Поля для добавления новой позиции -->
+        <div style="margin-top:20px;">
+            <h4>Добавить новую позицию</h4>
+            <label for="menu_id">Номер блюда:</label>
+            <input type="number" id="menu_id" placeholder="Номер блюда:" />
+            <label for="count">Количество:</label>
+            <input type="number" id="count" placeholder="Колличество" />
+            <button onclick="addPosition(${order.id})">Добавить позицию</button>
+        </div>
+
+        <!-- Таблица позиций -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Название позиции</th>
+                    <th>Количество</th>
+                    <th>Цена за единицу</th>
+                    <th>Общая цена</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>`;
+            
+    order.positions.forEach(pos => {
+        html += `
+                <tr data-position-id="${pos.id}">
+                    <td>${pos.position}</td>
+                    <td>${pos.count}</td>
+                    <td>${pos.price} ₽</td>
+                    <td>${pos.count * pos.price} ₽</td>
+                    <td><button onclick="deletePosition(${order.id}, ${pos.id})">Удалить</button></td>
+                </tr>`;
+    });
+
+    html += `
+            </tbody>
+        </table>`;
+    
+    document.getElementById('result').innerHTML = html;
+}
+
+function getRussianStatus(statusApiValue) {
+    const statusOptions = {
+        "taken": "Принято",
+        "paid-up": "Оплачено",
+        "canceled": "Отменено"
+    };
+    return statusOptions[statusApiValue] || statusApiValue;
+}
+
+function deletePosition(orderId, positionId) {
+    const url = `http://bvynhjb-m2.wsr.ru/api-cafe/order/${orderId}/position/${positionId}`;
+
+    fetch(url, {
+        method: 'DELETE',
+        headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(response => {
+        if (!response.ok) throw new Error(`Ошибка при удалении позиции`);
+        return response.text();
+    })
+    .then(() => { 
+        alert('Позиция успешно удалена.'); 
+        fetchOrder(orderId); 
+    })
+    .catch(error => { 
+        alert(`Ошибка: ${error.message}`); 
+        console.error(error); 
+    });
+}
+
+function addPosition(orderId) {
+    const menu_id = parseInt(document.getElementById('menu_id').value.trim());
+    const count = parseInt(document.getElementById('count').value.trim());
+
+    if (isNaN(menu_id) || isNaN(count)) { 
+        alert('Пожалуйста, введите корректные значения menu_id и count.'); 
+        return; 
+    }
+
+    const url = `http://bvynhjb-m2.wsr.ru/api-cafe/order/${orderId}/position`;
+    
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ menu_id, count }),
+    })
+    .then(res => res.json().then(data => ({status: res.status, body:data})))
+    .then(({status, body}) => {
+        if (status >= 200 && status < 300) {
+            alert('Позиция успешно добавлена.');
+            fetchOrder(orderId);
+        } else if (status === 403) {
+            alert('Это не ваш заказ');
+        } else if (status === 422) {
+            alert('Введена неверная позиция меню');
+        } else {
+            alert(`Ошибка при добавлении позиции: ${body.detail || JSON.stringify(body)}`);
+        }
+    })
+    .catch(error => {
+        alert(`Ошибка: ${error.message}`); 
+        console.error(error);
+    });
+}
+</script>
+
+</body>
+</html>

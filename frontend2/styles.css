@@ -1,0 +1,148 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+}
+
+.container {
+    max-width: 400px;
+    margin: 50px auto;
+    padding: 20px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+}
+
+label {
+    display: block;
+    margin-top: 10px;
+    color: #555;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+.error {
+    color: red;
+    text-align: center;
+    margin-top: 10px;
+}
+/* Общие стили для всех таблиц */
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+table th, table td {
+    padding: 10px;
+    text-align: center;
+    border: 1px solid #ddd;
+}
+
+table th {
+    background-color: #f4f4f4;
+}
+
+table button {
+    padding: 5px 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+table button:hover {
+    background-color: #0056b3;
+}
+
+/* Стили для таблицы сотрудников */
+.employees-table {
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 100%; /* Убедитесь, что таблица не выходит за пределы контейнера */
+}
+
+.employees-table th,
+.employees-table td {
+    padding: 12px;
+    font-weight: normal;
+}
+
+.employees-table th {
+    background-color: #e9ecef;
+    color: #333;
+}
+
+.employees-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.employees-table tr:hover {
+    background-color: #f1f1f1;
+}
+
+/* Стили для контейнера таблицы */
+.table-container {
+    overflow-x: auto; /* Добавляем горизонтальный скролл при необходимости */
+    max-width: 100%; /* Ограничиваем максимальную ширину */
+    background-color: #fff; /* Белый фон только под таблицей */
+    border: 1px solid #ccc; /* Опционально: граница вокруг контейнера */
+    border-radius: 8px; /* Опционально: закругленные углы */
+}
+#addEmployeeForm {
+    margin-top: 20px;
+}
+
+#addEmployeeForm label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+#addEmployeeForm input, #addEmployeeForm select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+}
+
+#addEmployeeForm button {
+    width: 100%;
+    padding: 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+#addEmployeeForm button:hover {
+    background-color: #0056b3;
+}

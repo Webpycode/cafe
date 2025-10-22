@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Добавить новый заказ</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f9f9f9;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+    .form-container {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+    }
+    h2 {
+        margin-bottom: 20px;
+        color: #333;
+    }
+    label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #555;
+    }
+    select, input[type="number"] {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+    button {
+        background-color: #3498db;
+        color: white;
+        font-size: 16px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    button:hover {
+        background-color: #2980b9;
+    }
+    #response {
+        margin-top: 20px;
+        font-size: 16px;
+        color: #333;
+        text-align: center;
+        font-weight: bold;
+    }
+    .back-button {
+        margin-top: 20px;
+        background-color: #e74c3c;
+        color: white;
+        font-size: 16px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    .back-button:hover {
+        background-color: #c0392b;
+    }
+    .header {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background-color: #3498db;
+        color: white;
+        text-align: center;
+        padding: 20px;
+        font-size: 24px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .header button {
+        background-color: #e74c3c;
+        color: white;
+        font-size: 16px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    .header button:hover {
+        background-color: #c0392b;
+    }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <button onclick="window.location.href='Waiter_Page.html'">Назад</button>
+</div>
+
+<div class="form-container">
+    <h2>Новый заказ</h2>
+    <form id="orderForm">
+        <label for="workShiftId">ID смены:</label>
+        <input type="number" id="workShiftId" name="workShiftId" required />
+
+        <label for="tableId">ID стола:</label>
+        <select id="tableId" name="tableId" required>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+        </select>
+
+        <label for="persons">Количество человек:</label>
+        <input type="number" id="persons" name="persons" required />
+
+        <button type="submit">Добавить заказ</button>
+    </form>
+
+    <div id="response"></div>
+</div>
+
+<script>
+document.getElementById('orderForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const workShiftId = document.getElementById('workShiftId').value;
+    const tableId = document.getElementById('tableId').value;
+    const persons = document.getElementById('persons').value;
+
+    const token = localStorage.getItem('user_token');
+    if (!token) {
+        alert('Пожалуйста, авторизуйтесь. Токен не найден.');
+        return;
+    }
+
+    const myHeaders = new Headers();
+    myHeaders.append("Authorization", "Bearer " + token);
+    myHeaders.append("Content-Type", "application/json");
+
+    const raw = JSON.stringify({
+        "work_shift_id": parseInt(workShiftId),
+        "table_id": parseInt(tableId),
+        "number_of_person": parseInt(persons)
+    });
+
+    const requestOptions = {
+        method: 'POST',
+        headers: myHeaders,
+        body: raw,
+        redirect: 'follow'
+    };
+
+    fetch("http://bvynhjb-m2.wsr.ru/api-cafe/order", requestOptions)
+        .then(async response => {
+            const status = response.status;
+            let result;
+            try {
+                result = await response.json();
+            } catch (e) {
+                result = null;
+            }
+
+            if (status === 200 || status === 201) {
+                document.getElementById('response').textContent = 'Заказ успешно создан.';
+            } else if (status === 403) {
+                document.getElementById('response').textContent = 'Ошибка: Не ваша смена.';
+            } else if (status === 422) {
+                document.getElementById('response').textContent = 'Ошибка: Некорректно указан столик.';
+            } else {
+                const message = result && result.message ? result.message : `Произошла ошибка. Статус: ${status}`;
+                document.getElementById('response').textContent = message;
+            }
+        })
+        .catch(error => {
+            document.getElementById('response').textContent = 'Ошибка:\n' + error;
+        });
+});
+</script>
+
+</body>
+</html>

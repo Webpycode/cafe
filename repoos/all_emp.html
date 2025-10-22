@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>Список сотрудников</title>
+		<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <h1>Сотрудники</h1>
+    <div id="content">
+        <div class="error" id="error-message" style="display:none;">Ошибка авторизации. Пожалуйста, проверьте токен или войдите заново.</div>
+        <div class="container">
+            <button id="backButton" onclick="window.location.href='Admin_Page.html'">Назад</button>
+            <button id="addEmployeeBtn" onclick="window.location.href='add_emp.html'">Добавить нового сотрудника</button>
+            <table id="employees-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя</th>
+                        <th>Логин</th>
+                        <th>Статус</th>
+                        <th>Роль</th>
+                    </tr>
+                </thead>
+                <tbody id="employees-body"></tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+const token = localStorage.getItem('user_token');
+
+if (!token) {
+    alert('Пожалуйста, войдите в систему.');
+    window.location.href = 'Login_Page.html';
+} else {
+    const apiUrl = "http://bvynhjb-m2.wsr.ru/api-cafe/user";
+
+    fetch(apiUrl, {
+        method: 'GET',
+        headers: {
+            'Authorization': 'Bearer ' + token
+        },
+        redirect: 'follow'
+    })
+    .then(response => {
+        if (response.status === 401 || response.status === 403) {
+            throw new Error('Unauthorized');
+        }
+        return response.json();
+    })
+    .then(data => {
+        const tbody = document.getElementById('employees-body');
+        data.forEach(employee => {
+            const row = document.createElement('tr');
+
+            const cellId = document.createElement('td');
+            cellId.textContent = employee.id;
+            row.appendChild(cellId);
+
+            const cellName = document.createElement('td');
+            cellName.textContent = employee.name;
+            row.appendChild(cellName);
+
+            const cellLogin = document.createElement('td');
+            cellLogin.textContent = employee.login;
+            row.appendChild(cellLogin);
+
+            const cellStatus = document.createElement('td');
+            cellStatus.textContent = employee.status;
+            row.appendChild(cellStatus);
+
+            const cellGroup = document.createElement('td');
+            cellGroup.textContent = employee.group;
+            row.appendChild(cellGroup);
+
+            tbody.appendChild(row);
+        });
+        document.getElementById('employees-table').style.display = 'table';
+    })
+    .catch(error => {
+        console.error(error);
+        if (error.message === 'Unauthorized') {
+            document.getElementById('error-message').style.display = 'block';
+        } else {
+            alert('Произошла ошибка при получении данных.');
+        }
+    });
+}
+    </script>
+</body>
+</html>

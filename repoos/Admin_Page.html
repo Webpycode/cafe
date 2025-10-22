@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Admin panel</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f9f9f9;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+    .header {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background-color: #3498db;
+        color: white;
+        text-align: center;
+        padding: 20px;
+        font-size: 24px;
+        font-weight: bold;
+    }
+    #logoutBtn {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background-color: #e74c3c;
+        color: white;
+        font-size: 16px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .main-buttons {
+        display: flex;
+        gap: 20px;
+    }
+    .main-buttons button {
+        background-color: #3498db;
+        color: white;
+        font-size: 18px;
+        padding: 15px 30px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    .main-buttons button:hover {
+        background-color: #2980b9;
+    }
+    .main-buttons button:disabled {
+        background-color: #bdc3c7;
+        cursor: not-allowed;
+    }
+</style>
+</head>
+<body>
+
+<button id="logoutBtn" onclick="window.location.href='index.html'">Выход</button>
+
+<div class="main-buttons">
+    <button onclick="window.location.href='all_shift.html'">Смены</button>
+    <button onclick="window.location.href='all_emp.html'">Сотрудники</button>
+    <button disabled onclick="alert('Функционал \'Заказы\' не реализован')">Заказы</button>
+</div>
+
+
+</body>
+</html>

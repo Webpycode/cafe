@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление сотрудниками</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Управление сотрудниками</h1>
+
+        <!-- Кнопки для управления сотрудниками -->
+        <button onclick="manageEmployees()">Управление сотрудниками</button>
+        <button onclick="showAddEmployeeForm()">Добавить сотрудника</button>
+
+        <!-- Форма добавления сотрудника -->
+        <div id="addEmployeeForm" style="display: none;">
+            <label for="name">Имя:</label>
+            <input type="text" id="name" placeholder="Введите имя" required>
+
+            <label for="login">Логин:</label>
+            <input type="text" id="login" placeholder="Введите логин" required>
+
+            <label for="password">Пароль:</label>
+            <input type="password" id="password" placeholder="Введите пароль" required>
+
+            <label for="role">Роль:</label>
+            <select id="role">
+                <option value="1">Администратор</option>
+                <option value="2">Официант</option>
+                <option value="3">Повар</option>
+            </select>
+
+            <button onclick="addEmployee()">Добавить</button>
+        </div>
+
+        <!-- Контейнер для списка сотрудников -->
+        <div id="employeesContainer" style="display: none; margin-top: 20px;">
+            <h2>Список сотрудников</h2>
+            <div class="table-container">
+                <table id="employeesTable" class="employees-table" border="1" style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя</th>
+                            <th>Логин</th>
+                            <th>Статус</th>
+                            <th>Группа</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeesTableBody">
+                        <!-- Сотрудники будут добавляться сюда -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script src="scripts.js"></script>
+</body>
+</html>

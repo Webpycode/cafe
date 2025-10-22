@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Назначение сотрудника на смену</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background-color: #f4f4f4;
+    }
+    .back-button {
+        padding: 5px 10px;
+        cursor: pointer;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+    }
+    th {
+        background-color: #f4f4f4;
+    }
+    select {
+        padding: 5px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        width: 200px;
+    }
+    button {
+        padding: 5px 10px;
+        cursor: pointer;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 4px;
+    }
+    button:hover {
+        background-color: #218838;
+    }
+    .actions-cell {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+    <button class="back-button" onclick="window.location.href='all_shift.html'">Назад</button>
+    <h2>Назначение сотрудника на смену</h2>
+</div>
+<div id="usersShiftsContainer"></div>
+
+<script>
+const host = 'http://bvynhjb-m2.wsr.ru';
+const tokenAdmin = localStorage.getItem('user_token');
+
+if (!tokenAdmin) {
+    alert('Пожалуйста, войдите в систему.');
+    window.location.href = 'Login_Page.html';
+} else {
+    loadAllUsers();
+}
+
+function loadAllUsers() {
+    const myHeaders = new Headers();
+    myHeaders.append("Authorization", "Bearer " + tokenAdmin);
+    const requestOptions = {
+        method: 'GET',
+        headers: myHeaders,
+        redirect: 'follow'
+    };
+
+    fetch(host + "/api-cafe/user", requestOptions)
+        .then(response => response.json())
+        .then(users => {
+            renderUsers(users);
+        })
+        .catch(error => {
+            alert('Ошибка при загрузке сотрудников.');
+            console.error('Ошибка:', error);
+        });
+}
+
+function renderUsers(users) {
+    const container = document.getElementById('usersShiftsContainer');
+    container.innerHTML = '';
+
+    if (users.length === 0) {
+        container.innerHTML = '<p>Нет сотрудников.</p>';
+        return;
+    }
+
+    const table = document.createElement('table');
+    const header = document.createElement('tr');
+    ['ID', 'Имя', 'Смены', 'Действия'].forEach(text => {
+        const th = document.createElement('th');
+        th.textContent = text;
+        header.appendChild(th);
+    });
+    table.appendChild(header);
+
+    users.forEach(user => {
+        const row = document.createElement('tr');
+
+        const idCell = document.createElement('td');
+        idCell.textContent = user.id;
+
+        const nameCell = document.createElement('td');
+        nameCell.textContent = user.name || '—';
+
+        const shiftsCell = document.createElement('td');
+        const select = document.createElement('select');
+        select.classList.add('shift-selector');
+        fetch(`${host}/api-cafe/work-shift`, {
+            headers: { "Authorization": "Bearer " + tokenAdmin }
+        })
+        .then(res => res.json())
+        .then(shiftsData => {
+            const shifts = Array.isArray(shiftsData.data) ? shiftsData.data : shiftsData;
+            if (!Array.isArray(shifts)) {
+                throw new Error("Ожидался массив смен");
+            }
+            if (shifts.length === 0) {
+                shiftsCell.textContent = 'Нет доступных смен';
+                return;
+            }
+            shifts.forEach(shift => {
+                const option = document.createElement('option');
+                option.value = shift.id;
+                option.textContent = `ID ${shift.id}: ${shift.start} - ${shift.end}`;
+                select.appendChild(option);
+            });
+            shiftsCell.appendChild(select);
+
+            const confirmBtn = document.createElement('button');
+            confirmBtn.textContent = 'Подтвердить';
+            confirmBtn.onclick = () => assignUserToShift(user.id, select.value);
+
+            const actionsCell = document.createElement('td');
+            actionsCell.classList.add('actions-cell');
+            actionsCell.appendChild(select);
+            actionsCell.appendChild(confirmBtn);
+            row.appendChild(actionsCell);
+        })
+        .catch(error => {
+            console.error('Ошибка при загрузке смен:', error);
+            shiftsCell.textContent = 'Ошибка загрузки';
+        });
+
+        row.appendChild(idCell);
+        row.appendChild(nameCell);
+        row.appendChild(shiftsCell);
+
+        table.appendChild(row);
+    });
+
+    container.appendChild(table);
+}
+
+function assignUserToShift(userId, shiftId) {
+    fetch(`${host}/api-cafe/work-shift/${shiftId}/user`, {
+        method: 'POST',
+        headers: {
+            "Authorization": "Bearer " + tokenAdmin,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ user_id: userId })
+    })
+    .then(response => {
+        if (response.status === 403) {
+            return response.json().then(errorData => {
+                throw new Error(errorData.error.message || "Неизвестная ошибка.");
+            });
+        }
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(result => {
+        if (result.data && result.data.status === "added") {
+            alert(`Сотрудник с ID ${userId} успешно добавлен на смену ${shiftId}`);
+            loadAllUsers();
+            const div = document.getElementById('shiftSelectorDiv');
+            if (div) div.remove();
+        } else {
+            alert('Неизвестный формат ответа от сервера.');
+            console.error('Неожиданный ответ:', result);
+        }
+    })
+    .catch(error => {
+        if (error.message.includes("Forbidden")) {
+            alert('Этот пользователь уже находится на данной смене.');
+        } else {
+            alert('Ошибка сети или сервера при назначении сотрудника на смену.');
+        }
+        console.error('Ошибка:', error);
+    });
+}
+</script>
+
+</body>
+</html>

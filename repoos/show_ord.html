@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <link rel="stylesheet" href="styles.css" />
+<head>
+<meta charset="UTF-8" />
+<title>Просмотр заказов</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<h2>Просмотр всех заказов по смене</h2>
+
+<label for="shiftId">ID смены:</label>
+<input type="text" id="shiftId" placeholder="Введите ID смены" />
+<button id="loadOrders">Загрузить заказы</button>
+
+<div id="result"></div>
+<button onclick="window.location.href='Waiter_Page.html'">Назад</button>
+<script>
+
+document.getElementById('loadOrders').addEventListener('click', () => {
+  const shiftId = document.getElementById('shiftId').value.trim();
+  const token = localStorage.getItem('user_token');
+
+  if (!shiftId) {
+    alert('Пожалуйста, введите ID смены.');
+    return;
+  }
+
+  if (!token) {
+    alert('Токен не найден. Пожалуйста, авторизуйтесь.');
+    return;
+  }
+
+  const url = `http://bvynhjb-m2.wsr.ru/api-cafe/work-shift/${shiftId}/order`;
+
+  const myHeaders = new Headers();
+  myHeaders.append("Authorization", `Bearer ${token}`);
+
+  const requestOptions = {
+    method: 'GET',
+    headers: myHeaders,
+    redirect: 'follow'
+  };
+
+  fetch(url, requestOptions)
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(`Ошибка при получении данных: ${response.status} ${response.statusText}`);
+      }
+      return response.json();
+    })
+    .then(data => {
+      const orders = data.data.orders || [];
+      const totalAmount = data.data.amount_for_all || 0;
+      let html = '';
+
+      if (orders.length === 0) {
+        html = '<p>Заказы не найдены.</p>';
+      } else {
+        html += '<table>';
+        html += '<thead><tr><th>ID заказа</th><th>Столик</th><th>Работник смены</th><th>Статус</th><th>Цена</th></tr></thead><tbody>';
+
+        orders.forEach(order => {
+          html += `<tr>
+            <td>${order.id}</td>
+            <td>${order.table}</td>
+            <td>${order.shift_workers}</td>
+            <td>${order.status}</td>
+            <td>${order.price} ₽</td>
+          </tr>`;
+        });
+
+        html += '</tbody></table>';
+
+        html += `<div class="total">Общая сумма заказов: ${totalAmount} ₽</div>`;
+      }
+
+      document.getElementById('result').innerHTML = html;
+
+    })
+    .catch(error => {
+      document.getElementById('result').innerHTML = `<p style="color:red;">${error.message}</p>`;
+      console.error(error);
+    });
+});
+</script>
+
+</body>
+</html>

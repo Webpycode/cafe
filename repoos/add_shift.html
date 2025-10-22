@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Добавление новой смены</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<style>
+    body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    margin: 0;
+    padding: 20px;
+}
+
+h2 {
+    color: #333;
+    text-align: center;
+}
+
+form {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 400px;
+    margin: 0 auto;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+input[type="datetime-local"] {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+button {
+    display: inline-block;
+    padding: 10px 20px;
+    margin-top: 10px;
+    margin-right: 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+button[type="submit"] {
+    background-color: #28a745;
+}
+
+button[type="submit"]:hover {
+    background-color: #1e7e34;
+}
+
+button + button {
+    background-color: #6c757d;
+}
+
+button + button:hover {
+    background-color: #5a6268;
+}
+</style>
+<h2>Добавить новую смену</h2>
+
+<form id="addShiftForm">
+    <label>Дата начала:
+        <input type="datetime-local" id="startInput" name="start" required>
+    </label><br><br>
+    <label>Дата конца:
+        <input type="datetime-local" id="endInput" name="end" required>
+    </label><br><br>
+    <button type="submit">Добавить смену</button>
+</form>
+
+<button onclick="window.location.href='all_shift.html'">Назад</button>
+
+<script>
+const host = 'http://bvynhjb-m2.wsr.ru';
+const tokenAdmin = localStorage.getItem('user_token');
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('addShiftForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const startInputValue = document.getElementById('startInput').value;
+        const endInputValue = document.getElementById('endInput').value;
+
+        if (!startInputValue || !endInputValue) {
+            alert('Пожалуйста, заполните оба поля даты и времени.');
+            return;
+        }
+
+        function formatDateTime(input) {
+            return input.replace('T', ' ');
+        }
+
+        const startFormatted = formatDateTime(startInputValue);
+        const endFormatted = formatDateTime(endInputValue);
+
+        fetch(host + "/api-cafe/work-shift/2/ord", {
+            method: 'POST',
+            headers: {
+                "Authorization": "Bearer " + tokenAdmin,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ start: startFormatted, end: endFormatted })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(result => {
+            alert(`Смена создана. ID: ${result.data.id}`);
+            window.location.href = 'all_shift.html';
+        })
+        .catch(error => {
+            alert('Ошибка при создании смены.');
+            console.error('Ошибка:', error);
+        });
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>Добавление сотрудника</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f9f9f9;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+    .form-container {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+    }
+    h2 {
+        margin-bottom: 20px;
+        color: #333;
+    }
+    label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #555;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="datetime-local"],
+    select {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
+    button {
+        background-color: #3498db;
+        color: white;
+        font-size: 16px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    button:hover {
+        background-color: #2980b9;
+    }
+    #response {
+        margin-top: 20px;
+        font-size: 16px;
+        color: #333;
+        text-align: center;
+        font-weight: bold;
+    }
+    .back-button-container {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+    }
+    .back-button-container button {
+        background-color: #e74c3c;
+        color: white;
+        font-size: 16px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    .back-button-container button:hover {
+        background-color: #c0392b;
+    }
+</style>
+<body>
+
+<div class="back-button-container">
+    <button id="backButton">Назад</button>
+</div>
+
+<div class="form-container">
+    <h2>Добавить нового сотрудника</h2>
+
+    <form id="addEmployeeForm">
+        <label for="name">Имя:</label>
+        <input type="text" id="name" name="name" required />
+
+        <label for="login">Логин:</label>
+        <input type="text" id="login" name="login" required />
+
+        <label for="password">Пароль:</label>
+        <input type="password" id="password" name="password" required />
+
+        <label for="role_id">Роль:</label>
+        <select id="role_id" name="role_id" required>
+            <option value="1">Администратор</option>
+            <option value="2">Официант</option>
+            <option value="3">Повар</option>
+        </select>
+
+        <button type="submit">Добавить сотрудника</button>
+    </form>
+    <div id="resultMessage"></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('backButton').addEventListener('click', () => {
+        window.location.href = 'Admin_Page.html';
+    });
+    document.getElementById('addEmployeeForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const token = localStorage.getItem('user_token');
+
+        if (!token) {
+            alert('Пожалуйста, войдите в систему.');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const name = document.getElementById('name').value.trim();
+        const login = document.getElementById('login').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const role_id = document.getElementById('role_id').value; // Значение из выпадающего списка
+
+        const myHeaders = new Headers();
+        myHeaders.append("Authorization", "Bearer " + token);
+
+        const formdata = new FormData();
+        formdata.append("name", name);
+        formdata.append("login", login);
+        formdata.append("password", password);
+        formdata.append("role_id", role_id);
+
+        const requestOptions = {
+            method: 'POST',
+            headers: myHeaders,
+            body: formdata,
+            redirect: 'follow'
+        };
+
+        fetch("http://bvynhjb-m2.wsr.ru/api-cafe/user/add", requestOptions)
+            .then(response => {
+                if (response.ok) {
+                    return response.json().then(data => ({status: response.status, data}));
+                } else {
+                    return response.text().then(text => ({status: response.status, text}));
+                }
+            })
+            .then(result => {
+                let message = '';
+                if (result.status >= 200 && result.status < 300) {
+                    message = `Сотрудник успешно создан!`;
+                } else {
+                    switch (result.status) {
+                        case 400: message = 'Ошибка в запросе (400): Проверьте данные.'; break;
+                        case 401: message = 'Не авторизован (401): Проверьте токен.'; break;
+                        case 403: message = 'Доступ запрещён (403): Нет прав.'; break;
+                        case 404: message = 'Не найдено (404): Проверьте URL или ресурс.'; break;
+                        case 422: message = 'Ошибка валидации (422): Логин или имя уже заняты.'; break;
+                        case 500: message = 'Ошибка сервера (500). Попробуйте позже.'; break;
+                        default: message = `Статус ${result.status}: ${result.text || ''}`;
+                    }
+                }
+
+                const resultDiv = document.getElementById('resultMessage');
+                resultDiv.textContent = message;
+
+                if (result.status >= 200 && result.status < 300) {
+                    resultDiv.className = 'success';
+                    document.getElementById('addEmployeeForm').reset();
+                } else {
+                    resultDiv.className = 'error';
+                }
+            })
+            .catch(error => {
+                document.getElementById('resultMessage').textContent = 'Ошибка сети:\n' + error;
+                document.getElementById('resultMessage').className = 'error';
+            });
+    });
+});
+</script>
+
+</body>
+</html>
